@@ -938,7 +938,7 @@ final class ImporterController extends MainController
      *
      * @param resource $handle Open file pointer positioned at the beginning of the file
      */
-    protected function skipByteOrderMark($handle): void
+    private function skipByteOrderMark($handle): void
     {
         if (fread($handle, 3) !== "\xEF\xBB\xBF") {
             rewind($handle);
