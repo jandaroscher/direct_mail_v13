@@ -100,10 +100,9 @@ class DmCsvUtility
                 ];
             }
             // Re-map values
-            reset($lines);
             if ($fieldName) {
-                // Advance pointer if the first line was field names
-                next($lines);
+                // foreach ignores the internal array pointer, so the field name row must be removed
+                array_shift($lines);
             }
 
             $c = 0;
@@ -114,7 +113,7 @@ class DmCsvUtility
                     // Traverse fieldOrder and map values over
                     foreach ($fieldOrder as $kk => $fN) {
                         if (isset($fN[0])) {
-                            if (isset($fN[1])) {
+                            if (isset($fN[1]) && $fN[1] !== '') {
                                 // If is true
                                 if (trim($data[$kk])) {
                                     if (substr($fN[1], 0, 1) == '=') {
