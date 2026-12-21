@@ -429,7 +429,7 @@ final class ImporterController extends MainController
                 if ($this->indata['first_fieldname']) {
                     // read csv
                     $csvData = $this->readExampleCSV(4);
-                    $csv_firstRow = $csvData[0];
+                    $csv_firstRow = $csvData[0] ?? [];
                     $csvData = array_slice($csvData, 1);
                 } else {
                     // read csv
