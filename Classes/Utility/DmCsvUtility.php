@@ -19,7 +19,7 @@ class DmCsvUtility
     public function getCsvValues(string $str, string $sep = ','): array
     {
         $fh = tmpfile();
-        fwrite($fh, trim($str));
+        fwrite($fh, trim($this->removeByteOrderMark($str)));
         fseek($fh, 0);
         $lines = [];
         if ($sep == 'tab') {
@@ -31,6 +31,25 @@ class DmCsvUtility
 
         fclose($fh);
         return $lines;
+    }
+
+    /**
+     * Remove a leading UTF-8 byte order mark (BOM) from the given string.
+     *
+     * Tools like Excel prepend a BOM (0xEF 0xBB 0xBF) when exporting as
+     * "CSV UTF-8". Without removing it, the BOM becomes part of the first
+     * field (e.g. an e-mail address), which then fails validation.
+     *
+     * @param string $str Raw CSV string
+     *
+     * @return string String without a leading UTF-8 BOM
+     */
+    private function removeByteOrderMark(string $str): string
+    {
+        if (str_starts_with($str, "\xEF\xBB\xBF")) {
+            return substr($str, 3);
+        }
+        return $str;
     }
 
     /**
@@ -81,10 +100,9 @@ class DmCsvUtility
                 ];
             }
             // Re-map values
-            reset($lines);
             if ($fieldName) {
-                // Advance pointer if the first line was field names
-                next($lines);
+                // foreach ignores the internal array pointer, so the field name row must be removed
+                array_shift($lines);
             }
 
             $c = 0;
@@ -94,8 +112,8 @@ class DmCsvUtility
                 if (count($data) > 1 || $data[0]) {
                     // Traverse fieldOrder and map values over
                     foreach ($fieldOrder as $kk => $fN) {
-                        if (isset($fN[0])) {
-                            if (isset($fN[1])) {
+                        if ($fN[0] !== '') {
+                            if (isset($fN[1]) && $fN[1] !== '') {
                                 // If is true
                                 if (trim($data[$kk])) {
                                     if (substr($fN[1], 0, 1) == '=') {
