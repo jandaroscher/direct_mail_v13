@@ -300,7 +300,7 @@ final class ImporterController extends MainController
         // check if "email" is mapped
         $error = [];
         if (isset($stepCurrent) && $stepCurrent === 'startImport') {
-            $map = $this->indata['map'];
+            $map = $this->indata['map'] ?? [];
             // check noMap
             $newMap = ArrayUtility::removeArrayEntryByValue(array_unique($map), 'noMap');
             if (empty($newMap)) {
